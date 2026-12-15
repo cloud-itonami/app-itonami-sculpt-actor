@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-sculpt-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sculptactor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-sculpt-actor")
+  (:iri-base "https://itonami.cloud/ns/sculpt-actor#")
+
+  (class :sculpt-actor/SculptPersona
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/personaName :sculpt-actor/personaRole :sculpt-actor/maxPolyCount :sculpt-actor/optimizationPriority])
+    (:invariant "The sealed intelligence must never directly mutate governor state; all communication flows through the append-only ledger.")
+    (:meaning "Containment boundary between the AI generation model and the independent governor"))
+
+  (class :sculpt-actor/MurakumoJob
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/promptSeed :sculpt-actor/genePoolId :sculpt-actor/status :sculpt-actor/submittedAt :sculpt-actor/completedAt :sculpt-actor/retryCount])
+    (:invariant "Each tick must verify lease validity and budget remaining before dispatching new work.")
+    (:meaning "Lease/tick/budget loop that drives long-running murakumo jobs without StateGraph interrupts"))
+
+  (class :sculpt-actor/SculptCandidate
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/sourceJobId :sculpt-actor/meshFormat :sculpt-actor/polygonCount :sculpt-actor/vertexCount :sculpt-actor/isGameReady :sculpt-actor/generatedAt])
+    (:invariant "Each round must use a distinct judge model to prevent single-judge bias; candidates eliminated in a round cannot re-enter.")
+    (:meaning "Multi-round elimination judging process for sculpt candidates"))
+
+  (class :sculpt-actor/TournamentRound
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/roundNumber :sculpt-actor/judgeModelId :sculpt-actor/startedAt :sculpt-actor/finishedAt :sculpt-actor/eliminatedCount])
+    (:invariant "Entries are never modified or deleted once sealed; payloadHash must match the canonical serialization.")
+    (:meaning "Immutable event log ensuring replayability and audit integrity"))
+
+  (class :sculpt-actor/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/eventType :sculpt-actor/payloadHash :sculpt-actor/recordedAt :sculpt-actor/isImmutable])
+    (:invariant "All murakumo jobs must reference a valid gene pool ID; out-of-pool parameters are rejected at submission.")
+    (:meaning "Constrained set of generation parameters preventing prompt injection or drift"))
+
+  (class :sculpt-actor/AssetGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:sculpt-actor/DomainGovernedArtifact])
+    (:primary-key :sculpt-actor/entityId)
+    (:required [:sculpt-actor/entityId :sculpt-actor/governorState :sculpt-actor/budgetRemaining :sculpt-actor/maxConcurrentJobs :sculpt-actor/lastTickAt :sculpt-actor/isLeaseActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The independent governor that enforces containment boundaries between sealed intelligence and the outer loop."))
+
+  (relation :sculpt-actor/producedCandidates
+    (:from :sculpt-actor/MurakumoJob)
+    (:to :sculpt-actor/SculptCandidate)
+    (:foreign-key :sculpt-actor/entityId))
+
+  (relation :sculpt-actor/judgedInRound
+    (:from :sculpt-actor/SculptCandidate)
+    (:to :sculpt-actor/TournamentRound)
+    (:foreign-key :sculpt-actor/entityId))
+
+  (relation :sculpt-actor/governedJobs
+    (:from :sculpt-actor/AssetGovernor)
+    (:to :sculpt-actor/MurakumoJob)
+    (:foreign-key :sculpt-actor/entityId))
+
+  (relation :sculpt-actor/loggedEvents
+    (:from :sculpt-actor/MurakumoJob)
+    (:to :sculpt-actor/LedgerEntry)
+    (:foreign-key :sculpt-actor/entityId))
+
+  (relation :sculpt-actor/personaConstrains
+    (:from :sculpt-actor/SculptPersona)
+    (:to :sculpt-actor/SculptCandidate)
+    (:foreign-key :sculpt-actor/entityId))
+
+  (action :sculpt-actor/submit-murakumo-job
+    (:target :sculpt-actor/MurakumoJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new 3D model generation job to the murakumo fleet using the closed gene pool and persona constraints."))
+
+  (action :sculpt-actor/judge-candidate
+    (:target :sculpt-actor/SculptCandidate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate a sculpt candidate through the co-scientist tournament judge, assigning a fitness score and determining advancement."))
+
+  (action :sculpt-actor/append-ledger-entry
+    (:target :sculpt-actor/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable event record to the append-only ledger for audit and replay purposes."))
+
+  (action :sculpt-actor/advance-governor-tick
+    (:target :sculpt-actor/AssetGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute one tick of the durable outer loop, checking budget, lease status, and job completion."))
+
+  (action :sculpt-actor/publish-asset
+    (:target :sculpt-actor/SculptCandidate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.)."))
+
+)
