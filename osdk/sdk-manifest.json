@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sculpt-actor-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSculptActor",
+  "ontologySha256": "4cec4b47c7f6b880857b2a6c6824d881d281411ae2d96f4b1bd06bdf236798cc",
+  "ontologyMetadataSha256": "7f489a03a14e6fc5a7e62abc9578c70aed422037bff39b8d8bed4f46ae4d7829",
+  "sdkTreeSha256": "3ee0822cb6ea29893803efc79502d68f7bd71a8a01a503f112af83c8198d35b7",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6c7795431b7751855a76bc061dba5be6395090a174347594f496f7873c907a0a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "2980032d5d4da80f742045c628648e66f331a6eb163bfd0f39db6091246340bb"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "70d947d0a08e3098d27e70aed689e889e859d05c9afbadd227fcae3e877b0c87"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceGovernorTick.ts",
+      "sha256": "9c5a342e225efeaf2c852a5f7d4beb5dfc44aa9b831068ee025cca6db82ba7ef"
+    },
+    {
+      "path": "sdk/ontology/actions/appendLedgerEntry.ts",
+      "sha256": "f8e74297cf6dc0da05ffa2b89d70c4a0f6670b7b0c55532d01a4241ce85d3e76"
+    },
+    {
+      "path": "sdk/ontology/actions/judgeCandidate.ts",
+      "sha256": "87721ab2559f2c9a8bdd7344c12da05948d11ee85fb9638f4e053dde622d774d"
+    },
+    {
+      "path": "sdk/ontology/actions/publishAsset.ts",
+      "sha256": "f5e037fb71e04fe6665e87264dc9ba1607d66af6b56f349f265b328e712c88ef"
+    },
+    {
+      "path": "sdk/ontology/actions/submitMurakumoJob.ts",
+      "sha256": "2c813fcb7978fd525ef1326a13ae164cd63fa425cd3aae2c68b8f6afd0a572aa"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "b7af57a4e015f74972f402b618a5889b6d5c8e7b5f92908340f9c50b726a9a12"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f4875f877697a11b833b1ca53884657168ce2ca84d902cac042ff057c7d468a3"
+    },
+    {
+      "path": "sdk/ontology/objects/AssetGovernor.ts",
+      "sha256": "9abc0e47fcffa1a6061c9bb46f3408b8881526d9ae9c8165940e2334f47a9416"
+    },
+    {
+      "path": "sdk/ontology/objects/LedgerEntry.ts",
+      "sha256": "9a2218cf15108d101b6d18b37f9b1ee8c1441866a72bf13dceb36f3cf04ba32b"
+    },
+    {
+      "path": "sdk/ontology/objects/MurakumoJob.ts",
+      "sha256": "61ed8c0f7169d79236f127ed1ce3f674cd0b251557a7e80998ef678df76df1b1"
+    },
+    {
+      "path": "sdk/ontology/objects/SculptCandidate.ts",
+      "sha256": "0be5f262f0af9f14316a4a08bec1c938c1df29a51a54e6565072f9b03c4ecb8a"
+    },
+    {
+      "path": "sdk/ontology/objects/SculptPersona.ts",
+      "sha256": "53a1b2cfa23ad337d30484622fc95e32c645bb9ab1da889d1042947baf7bf2ad"
+    },
+    {
+      "path": "sdk/ontology/objects/TournamentRound.ts",
+      "sha256": "4a3d5f231c2ddef8e2436bbd63d3c36ba3e07469d41b6fcb0b8ccf99de74ac09"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
