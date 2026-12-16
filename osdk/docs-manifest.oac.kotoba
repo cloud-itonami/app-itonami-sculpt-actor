@@ -1,0 +1,18 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-sculpt-actor
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.sculptactorgovernance.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-sculpt-actor")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 1)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 5301)
+    (:md/sha256 "2bcd54bf5ed6f72ca0a5618275337c50e9787b99ce7b560648e27d6a0b943aa5"))
+
+)

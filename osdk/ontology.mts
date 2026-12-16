@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,98 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sculpt-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objSculptPersona = defineObject({
   apiName: "SculptPersona",
-  displayName: "Sculptor Persona",
-  pluralDisplayName: "Sculptor Personas",
-  description: "The persona definition for Tōma (トウマ), the sculptor actor — governs generation style, polygon budget, and aesthetic constraints.",
+  displayName: "Sculpt Persona",
+  pluralDisplayName: "Sculpt Personas",
+  description: "The sculptor persona (トウマ / Tōma) that drives generation style, quality bar, and optimization priorities for 3D model output.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     personaName: str(),
-    personaRole: str(),
-    maxPolyCount: int(),
-    optimizationPriority: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMurakumoJob = defineObject({
-  apiName: "MurakumoJob",
-  displayName: "Murakumo Generation Job",
-  pluralDisplayName: "Murakumo Generation Jobs",
-  description: "An asynchronous 3D model generation job submitted to the murakumo fleet for processing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    promptSeed: str(),
-    genePoolId: str(),
-    status: str(),
-    submittedAt: ts(),
-    completedAt: ts(),
-    retryCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    personaKanji: str(),
+    sculptingPriority: str(),
+    qualityThreshold: dbl(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,22 +155,25 @@ export const objSculptCandidate = defineObject({
   apiName: "SculptCandidate",
   displayName: "Sculpt Candidate",
   pluralDisplayName: "Sculpt Candidates",
-  description: "A candidate 3D model produced by a murakumo job, eligible for co-scientist tournament judging.",
+  description: "A generated 3D model candidate produced by the sculpt loop, pending tournament judging and governance review.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceJobId: str(),
-    meshFormat: str(),
+    candidateLabel: str(),
+    generationSeed: int(),
     polygonCount: int(),
-    vertexCount: int(),
-    isGameReady: bool(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    qualityScore: dbl(),
+    isPublished: bool(),
+    submittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,7 +183,7 @@ export const objTournamentRound = defineObject({
   apiName: "TournamentRound",
   displayName: "Tournament Round",
   pluralDisplayName: "Tournament Rounds",
-  description: "A single round in the co-scientist tournament where candidates are judged by the governor.",
+  description: "A single round of the co-scientist tournament where multiple sculpt candidates are judged against each other.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -165,36 +191,45 @@ export const objTournamentRound = defineObject({
     entityId: str(),
     roundNumber: int(),
     judgeModelId: str(),
+    candidateCount: int(),
+    eliminationRate: dbl(),
     startedAt: ts(),
-    finishedAt: ts(),
-    eliminatedCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objLedgerEntry = defineObject({
-  apiName: "LedgerEntry",
-  displayName: "Ledger Entry",
-  pluralDisplayName: "Ledger Entrys",
-  description: "An append-only ledger record capturing a state transition or event in the sculpt pipeline.",
+export const objMurakumoJob = defineObject({
+  apiName: "MurakumoJob",
+  displayName: "Murakumo Job",
+  pluralDisplayName: "Murakumo Jobs",
+  description: "An asynchronous 3D model generation job submitted to the Murakumo compute backend, tracked through its full lifecycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    eventType: str(),
-    payloadHash: str(),
-    recordedAt: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    jobLabel: str(),
+    jobStatus: str(),
+    computeTier: str(),
+    estimatedDurationMs: int(),
+    submittedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,152 +239,230 @@ export const objAssetGovernor = defineObject({
   apiName: "AssetGovernor",
   displayName: "Asset Governor",
   pluralDisplayName: "Asset Governors",
-  description: "The independent governor that enforces containment boundaries between sealed intelligence and the outer loop.",
+  description: "The independent governance layer that enforces admission, validation, and publication rules on sculpted assets.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    governorState: str(),
+    governorMode: str(),
+    admissionPolicy: str(),
+    tickCount: int(),
     budgetRemaining: dbl(),
-    maxConcurrentJobs: int(),
+    isLocked: bool(),
     lastTickAt: ts(),
-    isLeaseActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducedCandidates = defineLink({
-  apiName: "producedCandidates",
+export const objLedgerEntry = defineObject({
+  apiName: "LedgerEntry",
+  displayName: "Ledger Entry",
+  pluralDisplayName: "Ledger Entrys",
+  description: "An append-only ledger record capturing a governance or generation event for full auditability.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    eventType: str(),
+    eventDigest: str(),
+    actorIdentity: str(),
+    payloadSizeBytes: int(),
+    isImmutable: bool(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCandidateBelongsToPersona = defineLink({
+  apiName: "candidateBelongsToPersona",
   one: {
-    object: objMurakumoJob,
+    object: objSculptCandidate,
     metadata: {
-      apiName: "producedCandidates",
-      displayName: "producedCandidates",
-      pluralDisplayName: "producedCandidates",
+      apiName: "parentPersona",
+      displayName: "parentPersona",
+      pluralDisplayName: "parentPersona",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSculptCandidate,
+    object: objSculptPersona,
     metadata: {
-      apiName: "sourceJob",
-      displayName: "sourceJob",
-      pluralDisplayName: "sourceJob",
+      apiName: "childCandidates",
+      displayName: "childCandidates",
+      pluralDisplayName: "childCandidates",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkJudgedInRound = defineLink({
-  apiName: "judgedInRound",
+export const linkCandidateEnteredRound = defineLink({
+  apiName: "candidateEnteredRound",
   one: {
     object: objSculptCandidate,
     metadata: {
-      apiName: "judgedInRounds",
-      displayName: "judgedInRounds",
-      pluralDisplayName: "judgedInRounds",
+      apiName: "parentRound",
+      displayName: "parentRound",
+      pluralDisplayName: "parentRound",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objTournamentRound,
     metadata: {
-      apiName: "roundCandidates",
-      displayName: "roundCandidates",
-      pluralDisplayName: "roundCandidates",
+      apiName: "childCandidates",
+      displayName: "childCandidates",
+      pluralDisplayName: "childCandidates",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernedJobs = defineLink({
-  apiName: "governedJobs",
-  one: {
-    object: objAssetGovernor,
-    metadata: {
-      apiName: "governedJobs",
-      displayName: "governedJobs",
-      pluralDisplayName: "governedJobs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMurakumoJob,
-    metadata: {
-      apiName: "governingActor",
-      displayName: "governingActor",
-      pluralDisplayName: "governingActor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkLoggedEvents = defineLink({
-  apiName: "loggedEvents",
+export const linkMurakumoJobProducedCandidate = defineLink({
+  apiName: "murakumoJobProducedCandidate",
   one: {
     object: objMurakumoJob,
     metadata: {
-      apiName: "loggedEvents",
-      displayName: "loggedEvents",
-      pluralDisplayName: "loggedEvents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLedgerEntry,
-    metadata: {
-      apiName: "sourceJob",
-      displayName: "sourceJob",
-      pluralDisplayName: "sourceJob",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkPersonaConstrains = defineLink({
-  apiName: "personaConstrains",
-  one: {
-    object: objSculptPersona,
-    metadata: {
-      apiName: "constrainedCandidates",
-      displayName: "constrainedCandidates",
-      pluralDisplayName: "constrainedCandidates",
+      apiName: "parentJob",
+      displayName: "parentJob",
+      pluralDisplayName: "parentJob",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSculptCandidate,
     metadata: {
-      apiName: "governingPersona",
-      displayName: "governingPersona",
-      pluralDisplayName: "governingPersona",
+      apiName: "childCandidates",
+      displayName: "childCandidates",
+      pluralDisplayName: "childCandidates",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkGovernorOverseesCandidate = defineLink({
+  apiName: "governorOverseesCandidate",
+  one: {
+    object: objAssetGovernor,
+    metadata: {
+      apiName: "parentGovernor",
+      displayName: "parentGovernor",
+      pluralDisplayName: "parentGovernor",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSculptCandidate,
+    metadata: {
+      apiName: "childCandidatesRef4",
+      displayName: "childCandidatesRef4",
+      pluralDisplayName: "childCandidatesRef4",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkLedgerEntryRecordsEvent = defineLink({
+  apiName: "ledgerEntryRecordsEvent",
+  one: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "parentCandidate",
+      displayName: "parentCandidate",
+      pluralDisplayName: "parentCandidate",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSculptCandidate,
+    metadata: {
+      apiName: "childEntries",
+      displayName: "childEntries",
+      pluralDisplayName: "childEntries",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sculptActorGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sculptActorGovernanceGovernedRecords",
+      displayName: "sculptActorGovernanceGovernedRecords",
+      pluralDisplayName: "sculptActorGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSculptPersona,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sculptActorGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sculptActorGovernanceDomainItems",
+      displayName: "sculptActorGovernanceDomainItems",
+      pluralDisplayName: "sculptActorGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSculptPersona,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionSubmitMurakumoJob = defineCreateObjectAction({
   objectType: objMurakumoJob,
   apiName: "submit-murakumo-job",
   displayName: "Submit Murakumo Job",
-  description: "Submit a new 3D model generation job to the murakumo fleet using the closed gene pool and persona constraints.",
+  description: "Submit a new 3D model generation job to the Murakumo compute backend with the specified persona and parameters.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    promptSeed: reqStr(),
-    genePoolId: reqStr(),
-    status: reqStr(),
+    jobLabel: reqStr(),
+    jobStatus: reqStr(),
+    computeTier: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,52 +474,14 @@ export const actionSubmitMurakumoJob = defineCreateObjectAction({
 export const actionJudgeCandidate = defineCreateObjectAction({
   objectType: objSculptCandidate,
   apiName: "judge-candidate",
-  displayName: "Judge Sculpt Candidate",
-  description: "Evaluate a sculpt candidate through the co-scientist tournament judge, assigning a fitness score and determining advancement.",
+  displayName: "Judge Candidate",
+  description: "Record a judge evaluation for a sculpt candidate within the current tournament round, updating its quality score.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceJobId: reqStr(),
-    meshFormat: reqStr(),
+    candidateLabel: reqStr(),
+    generationSeed: reqInt(),
     polygonCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendLedgerEntry = defineCreateObjectAction({
-  objectType: objLedgerEntry,
-  apiName: "append-ledger-entry",
-  displayName: "Append Ledger Entry",
-  description: "Append an immutable event record to the append-only ledger for audit and replay purposes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventType: reqStr(),
-    payloadHash: reqStr(),
-    recordedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAdvanceGovernorTick = defineCreateObjectAction({
-  objectType: objAssetGovernor,
-  apiName: "advance-governor-tick",
-  displayName: "Advance Governor Tick",
-  description: "Execute one tick of the durable outer loop, checking budget, lease status, and job completion.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    governorState: reqStr(),
-    budgetRemaining: reqDbl(),
-    maxConcurrentJobs: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +494,51 @@ export const actionPublishAsset = defineCreateObjectAction({
   objectType: objSculptCandidate,
   apiName: "publish-asset",
   displayName: "Publish Asset",
-  description: "Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).",
+  description: "Promote a judged sculpt candidate to published status after passing all governance checks.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceJobId: reqStr(),
-    meshFormat: reqStr(),
+    candidateLabel: reqStr(),
+    generationSeed: reqInt(),
     polygonCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAdvanceGovernorTick = defineCreateObjectAction({
+  objectType: objAssetGovernor,
+  apiName: "advance-governor-tick",
+  displayName: "Advance Governor Tick",
+  description: "Increment the governor tick counter and re-evaluate admission and budget constraints.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    governorMode: reqStr(),
+    admissionPolicy: reqStr(),
+    tickCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAppendLedgerEntry = defineCreateObjectAction({
+  objectType: objLedgerEntry,
+  apiName: "append-ledger-entry",
+  displayName: "Append Ledger Entry",
+  description: "Append a new immutable event record to the append-only governance ledger.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    eventType: reqStr(),
+    eventDigest: reqStr(),
+    actorIdentity: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

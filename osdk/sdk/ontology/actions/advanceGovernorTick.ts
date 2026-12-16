@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceGovernorTick {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    admissionPolicy: {
+      displayName: 'AdmissionPolicy';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     budgetRemaining: {
       displayName: 'BudgetRemaining';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,14 +59,14 @@ export namespace advanceGovernorTick {
       nullable: false;
       type: 'string';
     };
-    governorState: {
-      displayName: 'GovernorState';
+    governorMode: {
+      displayName: 'GovernorMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isLeaseActive: {
-      displayName: 'IsLeaseActive';
+    isLocked: {
+      displayName: 'IsLocked';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -65,8 +77,20 @@ export namespace advanceGovernorTick {
       nullable: true;
       type: 'timestamp';
     };
-    maxConcurrentJobs: {
-      displayName: 'MaxConcurrentJobs';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    tickCount: {
+      displayName: 'TickCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,10 +110,14 @@ export namespace advanceGovernorTick {
   };
 
   /**
-   * Execute one tick of the durable outer loop, checking budget, lease status, and job completion.
+   * Increment the governor tick counter and re-evaluate admission and budget constraints.
    */
   export interface Params {
-    readonly budgetRemaining: ActionParam.PrimitiveType<'double'>;
+    readonly admissionPolicy: ActionParam.PrimitiveType<'string'>;
+
+    readonly budgetRemaining?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +129,17 @@ export namespace advanceGovernorTick {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorState: ActionParam.PrimitiveType<'string'>;
+    readonly governorMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLeaseActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly lastTickAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly maxConcurrentJobs: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly tickCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace advanceGovernorTick {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute one tick of the durable outer loop, checking budget, lease status, and job completion.
+     * Increment the governor tick counter and re-evaluate admission and budget constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceGovernorTick.Params,
@@ -132,29 +164,33 @@ export namespace advanceGovernorTick {
 }
 
 /**
- * Execute one tick of the durable outer loop, checking budget, lease status, and job completion.
+ * Increment the governor tick counter and re-evaluate admission and budget constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} budgetRemaining
+ * @param {ActionParam.PrimitiveType<"string">} admissionPolicy
+ * @param {ActionParam.PrimitiveType<"double">} [budgetRemaining]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorState
- * @param {ActionParam.PrimitiveType<"boolean">} [isLeaseActive]
+ * @param {ActionParam.PrimitiveType<"string">} governorMode
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastTickAt]
- * @param {ActionParam.PrimitiveType<"integer">} maxConcurrentJobs
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} tickCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceGovernorTick extends ActionDefinition<advanceGovernorTick.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceGovernorTick';
-    description: 'Execute one tick of the durable outer loop, checking budget, lease status, and job completion.';
+    description: 'Increment the governor tick counter and re-evaluate admission and budget constraints.';
     displayName: 'Advance Governor Tick';
     modifiedEntities: {
       AssetGovernor: {

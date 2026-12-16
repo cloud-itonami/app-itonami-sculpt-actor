@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MurakumoJob } from './MurakumoJob.js';
+import type { SculptCandidate } from './SculptCandidate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,46 @@ import type {
 
 export namespace AssetGovernor {
   export type PropertyKeys =
+    | 'admissionPolicy'
     | 'budgetRemaining'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorState'
-    | 'isLeaseActive'
+    | 'governorMode'
+    | 'isLocked'
     | 'lastTickAt'
-    | 'maxConcurrentJobs'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tickCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedJobs: MurakumoJob.ObjectSet;
+    readonly parentGovernor: SculptCandidate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AdmissionPolicy'
+     */
+    readonly admissionPolicy: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'BudgetRemaining'
      */
     readonly budgetRemaining: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +90,15 @@ export namespace AssetGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorState'
+     *   display name: 'GovernorMode'
      */
-    readonly governorState: $PropType['string'] | undefined;
+    readonly governorMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLeaseActive'
+     *   display name: 'IsLocked'
      */
-    readonly isLeaseActive: $PropType['boolean'] | undefined;
+    readonly isLocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,21 @@ export namespace AssetGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'MaxConcurrentJobs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxConcurrentJobs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TickCount'
+     */
+    readonly tickCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
     strictProps: AssetGovernor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AssetGovernor';
-    description: 'The independent governor that enforces containment boundaries between sealed intelligence and the outer loop.';
+    description: 'The independent governance layer that enforces admission, validation, and publication rules on sculpted assets.';
     displayName: 'Asset Governor';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedJobs: $ObjectMetadata.Link<MurakumoJob, true>;
+      parentGovernor: $ObjectMetadata.Link<SculptCandidate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,21 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AdmissionPolicy'
+       */
+      admissionPolicy: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'BudgetRemaining'
        */
       budgetRemaining: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +237,15 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorState'
+       *   display name: 'GovernorMode'
        */
-      governorState: $PropertyDef<'string', 'nullable', 'single'>;
+      governorMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLeaseActive'
+       *   display name: 'IsLocked'
        */
-      isLeaseActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +255,21 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxConcurrentJobs'
+       *   display name: 'OntologyVerificationState'
        */
-      maxConcurrentJobs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TickCount'
+       */
+      tickCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

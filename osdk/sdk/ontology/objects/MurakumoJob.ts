@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SculptCandidate } from './SculptCandidate.js';
-import type { AssetGovernor } from './AssetGovernor.js';
-import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +17,46 @@ import type {
 
 export namespace MurakumoJob {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
+    | 'computeTier'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedDurationMs'
     | 'executionMode'
-    | 'genePoolId'
     | 'governanceStatus'
-    | 'promptSeed'
-    | 'retryCount'
-    | 'status'
+    | 'jobLabel'
+    | 'jobStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingActor: $SingleLinkAccessor<AssetGovernor>;
-    readonly loggedEvents: LedgerEntry.ObjectSet;
-    readonly producedCandidates: SculptCandidate.ObjectSet;
+    readonly parentJob: SculptCandidate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CompletedAt'
      */
     readonly completedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputeTier'
+     */
+    readonly computeTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +78,15 @@ export namespace MurakumoJob {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EstimatedDurationMs'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly estimatedDurationMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GenePoolId'
+     *   display name: 'ExecutionMode'
      */
-    readonly genePoolId: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,21 +96,27 @@ export namespace MurakumoJob {
     /**
      *   property status: active
      *
-     *   display name: 'PromptSeed'
+     *   display name: 'JobLabel'
      */
-    readonly promptSeed: $PropType['string'] | undefined;
+    readonly jobLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'JobStatus'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
+    readonly jobStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,8 +165,8 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
     strictProps: MurakumoJob.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoJob';
-    description: 'An asynchronous 3D model generation job submitted to the murakumo fleet for processing.';
-    displayName: 'Murakumo Generation Job';
+    description: 'An asynchronous 3D model generation job submitted to the Murakumo compute backend, tracked through its full lifecycle.';
+    displayName: 'Murakumo Job';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,15 +174,13 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingActor: $ObjectMetadata.Link<AssetGovernor, false>;
-      loggedEvents: $ObjectMetadata.Link<LedgerEntry, true>;
-      producedCandidates: $ObjectMetadata.Link<SculptCandidate, true>;
+      parentJob: $ObjectMetadata.Link<SculptCandidate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +189,21 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CompletedAt'
        */
       completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputeTier'
+       */
+      computeTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +225,15 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EstimatedDurationMs'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      estimatedDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GenePoolId'
+       *   display name: 'ExecutionMode'
        */
-      genePoolId: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +243,27 @@ export interface MurakumoJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PromptSeed'
+       *   display name: 'JobLabel'
        */
-      promptSeed: $PropertyDef<'string', 'nullable', 'single'>;
+      jobLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'JobStatus'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      jobStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'OntologyVerificationState'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
