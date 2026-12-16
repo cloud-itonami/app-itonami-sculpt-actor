@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MurakumoJob } from './MurakumoJob.js';
-import type { TournamentRound } from './TournamentRound.js';
 import type { SculptPersona } from './SculptPersona.js';
+import type { TournamentRound } from './TournamentRound.js';
+import type { MurakumoJob } from './MurakumoJob.js';
+import type { AssetGovernor } from './AssetGovernor.js';
+import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,44 @@ import type {
 
 export namespace SculptCandidate {
   export type PropertyKeys =
+    | 'candidateLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
+    | 'generationSeed'
     | 'governanceStatus'
-    | 'isGameReady'
-    | 'meshFormat'
+    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'polygonCount'
-    | 'sourceJobId'
+    | 'qualityScore'
+    | 'repositoryAnchorId'
+    | 'submittedAt'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'vertexCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governingPersona: $SingleLinkAccessor<SculptPersona>;
-    readonly judgedInRounds: TournamentRound.ObjectSet;
-    readonly sourceJob: $SingleLinkAccessor<MurakumoJob>;
+    readonly childCandidates: $SingleLinkAccessor<MurakumoJob>;
+    readonly childCandidatesRef4: $SingleLinkAccessor<AssetGovernor>;
+    readonly childEntries: $SingleLinkAccessor<LedgerEntry>;
+    readonly parentPersona: SculptPersona.ObjectSet;
+    readonly parentRound: TournamentRound.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CandidateLabel'
+     */
+    readonly candidateLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +86,9 @@ export namespace SculptCandidate {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
+     *   display name: 'GenerationSeed'
      */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
+    readonly generationSeed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +98,15 @@ export namespace SculptCandidate {
     /**
      *   property status: active
      *
-     *   display name: 'IsGameReady'
+     *   display name: 'IsPublished'
      */
-    readonly isGameReady: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeshFormat'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly meshFormat: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,9 +116,21 @@ export namespace SculptCandidate {
     /**
      *   property status: active
      *
-     *   display name: 'SourceJobId'
+     *   display name: 'QualityScore'
      */
-    readonly sourceJobId: $PropType['string'] | undefined;
+    readonly qualityScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -112,12 +143,6 @@ export namespace SculptCandidate {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VertexCount'
-     */
-    readonly vertexCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -148,7 +173,7 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
     strictProps: SculptCandidate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SculptCandidate';
-    description: 'A candidate 3D model produced by a murakumo job, eligible for co-scientist tournament judging.';
+    description: 'A generated 3D model candidate produced by the sculpt loop, pending tournament judging and governance review.';
     displayName: 'Sculpt Candidate';
     icon: {
       type: 'blueprint';
@@ -157,20 +182,34 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingPersona: $ObjectMetadata.Link<SculptPersona, false>;
-      judgedInRounds: $ObjectMetadata.Link<TournamentRound, true>;
-      sourceJob: $ObjectMetadata.Link<MurakumoJob, false>;
+      childCandidates: $ObjectMetadata.Link<MurakumoJob, false>;
+      childCandidatesRef4: $ObjectMetadata.Link<AssetGovernor, false>;
+      childEntries: $ObjectMetadata.Link<LedgerEntry, false>;
+      parentPersona: $ObjectMetadata.Link<SculptPersona, true>;
+      parentRound: $ObjectMetadata.Link<TournamentRound, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CandidateLabel'
+       */
+      candidateLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +237,9 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
+       *   display name: 'GenerationSeed'
        */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      generationSeed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,15 +249,15 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGameReady'
+       *   display name: 'IsPublished'
        */
-      isGameReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeshFormat'
+       *   display name: 'OntologyVerificationState'
        */
-      meshFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +267,21 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceJobId'
+       *   display name: 'QualityScore'
        */
-      sourceJobId: $PropertyDef<'string', 'nullable', 'single'>;
+      qualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,12 +294,6 @@ export interface SculptCandidate extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VertexCount'
-       */
-      vertexCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.SculptCandidate';
     status: 'ACTIVE';

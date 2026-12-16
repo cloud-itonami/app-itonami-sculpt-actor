@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-governor-tick": {
       "apiName": "advance-governor-tick",
-      "description": "Execute one tick of the durable outer loop, checking budget, lease status, and job completion.",
+      "description": "Increment the governor tick counter and re-evaluate admission and budget constraints.",
       "displayName": "Advance Governor Tick",
       "operations": [
         {
@@ -11,13 +11,31 @@
         }
       ],
       "parameters": {
+        "admissionPolicy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AdmissionPolicy",
+          "required": true,
+          "typeClasses": []
+        },
         "budgetRemaining": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "BudgetRemaining",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -109,21 +127,21 @@
             }
           }
         },
-        "governorState": {
+        "governorMode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernorState",
+          "displayName": "GovernorMode",
           "required": true,
           "typeClasses": []
         },
-        "isLeaseActive": {
+        "isLocked": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsLeaseActive",
+          "displayName": "IsLocked",
           "required": false,
           "typeClasses": []
         },
@@ -136,12 +154,30 @@
           "required": false,
           "typeClasses": []
         },
-        "maxConcurrentJobs": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "tickCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "MaxConcurrentJobs",
+          "displayName": "TickCount",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +205,7 @@
     },
     "append-ledger-entry": {
       "apiName": "append-ledger-entry",
-      "description": "Append an immutable event record to the append-only ledger for audit and replay purposes.",
+      "description": "Append a new immutable event record to the append-only governance ledger.",
       "displayName": "Append Ledger Entry",
       "operations": [
         {
@@ -178,6 +214,24 @@
         }
       ],
       "parameters": {
+        "actorIdentity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActorIdentity",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -202,6 +256,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EventDigest",
           "required": true,
           "typeClasses": []
         },
@@ -285,13 +348,22 @@
           "required": false,
           "typeClasses": []
         },
-        "payloadHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadHash",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PayloadSizeBytes",
+          "required": false,
           "typeClasses": []
         },
         "recordedAt": {
@@ -300,7 +372,16 @@
           },
           "description": "",
           "displayName": "RecordedAt",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,8 +408,8 @@
     },
     "judge-candidate": {
       "apiName": "judge-candidate",
-      "description": "Evaluate a sculpt candidate through the co-scientist tournament judge, assigning a fitness score and determining advancement.",
-      "displayName": "Judge Sculpt Candidate",
+      "description": "Record a judge evaluation for a sculpt candidate within the current tournament round, updating its quality score.",
+      "displayName": "Judge Candidate",
       "operations": [
         {
           "objectTypeApiName": "SculptCandidate",
@@ -336,6 +417,24 @@
         }
       ],
       "parameters": {
+        "candidateLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CandidateLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -390,13 +489,13 @@
             }
           }
         },
-        "generatedAt": {
+        "generationSeed": {
           "dataType": {
-            "type": "timestamp"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "GeneratedAt",
-          "required": false,
+          "displayName": "GenerationSeed",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -434,22 +533,22 @@
             }
           }
         },
-        "isGameReady": {
+        "isPublished": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsGameReady",
+          "displayName": "IsPublished",
           "required": false,
           "typeClasses": []
         },
-        "meshFormat": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MeshFormat",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "polygonCount": {
@@ -461,13 +560,31 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceJobId": {
+        "qualityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "QualityScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceJobId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -486,15 +603,6 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
-          "typeClasses": []
-        },
-        "vertexCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "VertexCount",
-          "required": false,
           "typeClasses": []
         }
       },
@@ -503,7 +611,7 @@
     },
     "publish-asset": {
       "apiName": "publish-asset",
-      "description": "Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).",
+      "description": "Promote a judged sculpt candidate to published status after passing all governance checks.",
       "displayName": "Publish Asset",
       "operations": [
         {
@@ -512,6 +620,24 @@
         }
       ],
       "parameters": {
+        "candidateLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CandidateLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -566,13 +692,13 @@
             }
           }
         },
-        "generatedAt": {
+        "generationSeed": {
           "dataType": {
-            "type": "timestamp"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "GeneratedAt",
-          "required": false,
+          "displayName": "GenerationSeed",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -610,22 +736,22 @@
             }
           }
         },
-        "isGameReady": {
+        "isPublished": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsGameReady",
+          "displayName": "IsPublished",
           "required": false,
           "typeClasses": []
         },
-        "meshFormat": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MeshFormat",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "polygonCount": {
@@ -637,13 +763,31 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceJobId": {
+        "qualityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "QualityScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceJobId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -663,15 +807,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "vertexCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "VertexCount",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-asset",
@@ -679,7 +814,7 @@
     },
     "submit-murakumo-job": {
       "apiName": "submit-murakumo-job",
-      "description": "Submit a new 3D model generation job to the murakumo fleet using the closed gene pool and persona constraints.",
+      "description": "Submit a new 3D model generation job to the Murakumo compute backend with the specified persona and parameters.",
       "displayName": "Submit Murakumo Job",
       "operations": [
         {
@@ -688,6 +823,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -697,6 +841,15 @@
           "required": false,
           "typeClasses": []
         },
+        "computeTier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ComputeTier",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -722,6 +875,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "estimatedDurationMs": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EstimatedDurationMs",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -750,15 +912,6 @@
               }
             }
           }
-        },
-        "genePoolId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GenePoolId",
-          "required": true,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -795,31 +948,40 @@
             }
           }
         },
-        "promptSeed": {
+        "jobLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PromptSeed",
+          "displayName": "JobLabel",
           "required": true,
           "typeClasses": []
         },
-        "retryCount": {
+        "jobStatus": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RetryCount",
+          "displayName": "JobStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "status": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "submittedAt": {
@@ -856,117 +1018,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sculpt-actor under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AssetGovernor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -975,11 +1129,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedJobs",
+          "apiName": "parentGovernor",
           "cardinality": "MANY",
-          "displayName": "governedJobs",
-          "linkTypeRid": "ri.AssetGovernor.governed-jobs.MurakumoJob",
-          "objectTypeApiName": "MurakumoJob",
+          "displayName": "parentGovernor",
+          "linkTypeRid": "ri.AssetGovernor.governor-oversees-candidate.SculptCandidate",
+          "objectTypeApiName": "SculptCandidate",
           "status": "ACTIVE"
         }
       ],
@@ -987,7 +1141,7 @@
         "aliases": [],
         "apiName": "AssetGovernor",
         "datasources": [],
-        "description": "The independent governor that enforces containment boundaries between sealed intelligence and the outer loop.",
+        "description": "The independent governance layer that enforces admission, validation, and publication rules on sculpted assets.",
         "displayName": "Asset Governor",
         "icon": {
           "color": "#2D72D2",
@@ -997,12 +1151,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "admissionPolicy": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AdmissionPolicy",
+            "rid": "ri.AssetGovernor.admissionPolicy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "budgetRemaining": {
             "dataType": {
               "type": "double"
             },
             "displayName": "BudgetRemaining",
             "rid": "ri.AssetGovernor.budgetRemaining",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AssetGovernor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1069,24 +1247,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governorState": {
+          "governorMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernorState",
-            "rid": "ri.AssetGovernor.governorState",
+            "displayName": "GovernorMode",
+            "rid": "ri.AssetGovernor.governorMode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLeaseActive": {
+          "isLocked": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsLeaseActive",
-            "rid": "ri.AssetGovernor.isLeaseActive",
+            "displayName": "IsLocked",
+            "rid": "ri.AssetGovernor.isLocked",
             "status": {
               "type": "active"
             },
@@ -1105,12 +1283,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxConcurrentJobs": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AssetGovernor.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AssetGovernor.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tickCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "MaxConcurrentJobs",
-            "rid": "ri.AssetGovernor.maxConcurrentJobs",
+            "displayName": "TickCount",
+            "rid": "ri.AssetGovernor.tickCount",
             "status": {
               "type": "active"
             },
@@ -1151,7 +1353,7 @@
     "LedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1160,12 +1362,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceJob",
-          "cardinality": "ONE",
-          "displayName": "sourceJob",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MurakumoJob.logged-events.LedgerEntry",
-          "objectTypeApiName": "MurakumoJob",
+          "apiName": "parentCandidate",
+          "cardinality": "MANY",
+          "displayName": "parentCandidate",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-records-event.SculptCandidate",
+          "objectTypeApiName": "SculptCandidate",
           "status": "ACTIVE"
         }
       ],
@@ -1173,7 +1374,7 @@
         "aliases": [],
         "apiName": "LedgerEntry",
         "datasources": [],
-        "description": "An append-only ledger record capturing a state transition or event in the sculpt pipeline.",
+        "description": "An append-only ledger record capturing a governance or generation event for full auditability.",
         "displayName": "Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1183,6 +1384,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "actorIdentity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ActorIdentity",
+            "rid": "ri.LedgerEntry.actorIdentity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1213,6 +1438,18 @@
             },
             "displayName": "EntityId",
             "rid": "ri.LedgerEntry.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "eventDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EventDigest",
+            "rid": "ri.LedgerEntry.eventDigest",
             "status": {
               "type": "active"
             },
@@ -1267,12 +1504,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.LedgerEntry.payloadHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PayloadSizeBytes",
+            "rid": "ri.LedgerEntry.payloadSizeBytes",
             "status": {
               "type": "active"
             },
@@ -1285,6 +1534,18 @@
             },
             "displayName": "RecordedAt",
             "rid": "ri.LedgerEntry.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1325,7 +1586,7 @@
     "MurakumoJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1334,28 +1595,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedCandidates",
+          "apiName": "parentJob",
           "cardinality": "MANY",
-          "displayName": "producedCandidates",
-          "linkTypeRid": "ri.MurakumoJob.produced-candidates.SculptCandidate",
+          "displayName": "parentJob",
+          "linkTypeRid": "ri.MurakumoJob.murakumo-job-produced-candidate.SculptCandidate",
           "objectTypeApiName": "SculptCandidate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingActor",
-          "cardinality": "ONE",
-          "displayName": "governingActor",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AssetGovernor.governed-jobs.MurakumoJob",
-          "objectTypeApiName": "AssetGovernor",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "loggedEvents",
-          "cardinality": "MANY",
-          "displayName": "loggedEvents",
-          "linkTypeRid": "ri.MurakumoJob.logged-events.LedgerEntry",
-          "objectTypeApiName": "LedgerEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1363,8 +1607,8 @@
         "aliases": [],
         "apiName": "MurakumoJob",
         "datasources": [],
-        "description": "An asynchronous 3D model generation job submitted to the murakumo fleet for processing.",
-        "displayName": "Murakumo Generation Job",
+        "description": "An asynchronous 3D model generation job submitted to the Murakumo compute backend, tracked through its full lifecycle.",
+        "displayName": "Murakumo Job",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1373,12 +1617,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoJob.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CompletedAt",
             "rid": "ri.MurakumoJob.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computeTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ComputeTier",
+            "rid": "ri.MurakumoJob.computeTier",
             "status": {
               "type": "active"
             },
@@ -1421,24 +1689,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "estimatedDurationMs": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.MurakumoJob.executionMode",
+            "displayName": "EstimatedDurationMs",
+            "rid": "ri.MurakumoJob.estimatedDurationMs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "genePoolId": {
+          "executionMode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GenePoolId",
-            "rid": "ri.MurakumoJob.genePoolId",
+            "displayName": "ExecutionMode",
+            "rid": "ri.MurakumoJob.executionMode",
             "status": {
               "type": "active"
             },
@@ -1457,36 +1725,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "promptSeed": {
+          "jobLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PromptSeed",
-            "rid": "ri.MurakumoJob.promptSeed",
+            "displayName": "JobLabel",
+            "rid": "ri.MurakumoJob.jobLabel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retryCount": {
+          "jobStatus": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RetryCount",
-            "rid": "ri.MurakumoJob.retryCount",
+            "displayName": "JobStatus",
+            "rid": "ri.MurakumoJob.jobStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.MurakumoJob.status",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoJob.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoJob.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1539,7 +1819,7 @@
     "SculptCandidate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1548,29 +1828,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceJob",
-          "cardinality": "ONE",
-          "displayName": "sourceJob",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MurakumoJob.produced-candidates.SculptCandidate",
-          "objectTypeApiName": "MurakumoJob",
+          "apiName": "parentPersona",
+          "cardinality": "MANY",
+          "displayName": "parentPersona",
+          "linkTypeRid": "ri.SculptCandidate.candidate-belongs-to-persona.SculptPersona",
+          "objectTypeApiName": "SculptPersona",
           "status": "ACTIVE"
         },
         {
-          "apiName": "judgedInRounds",
+          "apiName": "parentRound",
           "cardinality": "MANY",
-          "displayName": "judgedInRounds",
-          "linkTypeRid": "ri.SculptCandidate.judged-in-round.TournamentRound",
+          "displayName": "parentRound",
+          "linkTypeRid": "ri.SculptCandidate.candidate-entered-round.TournamentRound",
           "objectTypeApiName": "TournamentRound",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingPersona",
+          "apiName": "childCandidates",
           "cardinality": "ONE",
-          "displayName": "governingPersona",
+          "displayName": "childCandidates",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SculptPersona.persona-constrains.SculptCandidate",
-          "objectTypeApiName": "SculptPersona",
+          "linkTypeRid": "ri.MurakumoJob.murakumo-job-produced-candidate.SculptCandidate",
+          "objectTypeApiName": "MurakumoJob",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "childCandidatesRef4",
+          "cardinality": "ONE",
+          "displayName": "childCandidatesRef4",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AssetGovernor.governor-oversees-candidate.SculptCandidate",
+          "objectTypeApiName": "AssetGovernor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "childEntries",
+          "cardinality": "ONE",
+          "displayName": "childEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-records-event.SculptCandidate",
+          "objectTypeApiName": "LedgerEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1578,7 +1875,7 @@
         "aliases": [],
         "apiName": "SculptCandidate",
         "datasources": [],
-        "description": "A candidate 3D model produced by a murakumo job, eligible for co-scientist tournament judging.",
+        "description": "A generated 3D model candidate produced by the sculpt loop, pending tournament judging and governance review.",
         "displayName": "Sculpt Candidate",
         "icon": {
           "color": "#2D72D2",
@@ -1588,6 +1885,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "candidateLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CandidateLabel",
+            "rid": "ri.SculptCandidate.candidateLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SculptCandidate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1636,12 +1957,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedAt": {
+          "generationSeed": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "GeneratedAt",
-            "rid": "ri.SculptCandidate.generatedAt",
+            "displayName": "GenerationSeed",
+            "rid": "ri.SculptCandidate.generationSeed",
             "status": {
               "type": "active"
             },
@@ -1660,24 +1981,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isGameReady": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsGameReady",
-            "rid": "ri.SculptCandidate.isGameReady",
+            "displayName": "IsPublished",
+            "rid": "ri.SculptCandidate.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "meshFormat": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MeshFormat",
-            "rid": "ri.SculptCandidate.meshFormat",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SculptCandidate.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1696,12 +2017,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceJobId": {
+          "qualityScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "QualityScore",
+            "rid": "ri.SculptCandidate.qualityScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceJobId",
-            "rid": "ri.SculptCandidate.sourceJobId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SculptCandidate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SubmittedAt",
+            "rid": "ri.SculptCandidate.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1731,18 +2076,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "vertexCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "VertexCount",
-            "rid": "ri.SculptCandidate.vertexCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SculptCandidate",
@@ -1754,7 +2087,7 @@
     "SculptPersona": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1763,11 +2096,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "constrainedCandidates",
-          "cardinality": "MANY",
-          "displayName": "constrainedCandidates",
-          "linkTypeRid": "ri.SculptPersona.persona-constrains.SculptCandidate",
+          "apiName": "childCandidates",
+          "cardinality": "ONE",
+          "displayName": "childCandidates",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SculptCandidate.candidate-belongs-to-persona.SculptPersona",
           "objectTypeApiName": "SculptCandidate",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sculpt-actor-governance-to-repository-anchor.SculptPersona",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sculpt-actor-governance-to-canonical-parent.SculptPersona",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1775,8 +2127,8 @@
         "aliases": [],
         "apiName": "SculptPersona",
         "datasources": [],
-        "description": "The persona definition for Tōma (トウマ), the sculptor actor — governs generation style, polygon budget, and aesthetic constraints.",
-        "displayName": "Sculptor Persona",
+        "description": "The sculptor persona (トウマ / Tōma) that drives generation style, quality bar, and optimization priorities for 3D model output.",
+        "displayName": "Sculpt Persona",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1785,6 +2137,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SculptPersona.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1845,24 +2209,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxPolyCount": {
+          "isActive": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "MaxPolyCount",
-            "rid": "ri.SculptPersona.maxPolyCount",
+            "displayName": "IsActive",
+            "rid": "ri.SculptPersona.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "optimizationPriority": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OptimizationPriority",
-            "rid": "ri.SculptPersona.optimizationPriority",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SculptPersona.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "personaKanji": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PersonaKanji",
+            "rid": "ri.SculptPersona.personaKanji",
             "status": {
               "type": "active"
             },
@@ -1881,12 +2257,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "personaRole": {
+          "qualityThreshold": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "QualityThreshold",
+            "rid": "ri.SculptPersona.qualityThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PersonaRole",
-            "rid": "ri.SculptPersona.personaRole",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SculptPersona.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sculptingPriority": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SculptingPriority",
+            "rid": "ri.SculptPersona.sculptingPriority",
             "status": {
               "type": "active"
             },
@@ -1927,7 +2327,7 @@
     "TournamentRound": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1936,11 +2336,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "roundCandidates",
+          "apiName": "childCandidates",
           "cardinality": "ONE",
-          "displayName": "roundCandidates",
+          "displayName": "childCandidates",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SculptCandidate.judged-in-round.TournamentRound",
+          "linkTypeRid": "ri.SculptCandidate.candidate-entered-round.TournamentRound",
           "objectTypeApiName": "SculptCandidate",
           "status": "ACTIVE"
         }
@@ -1949,7 +2349,7 @@
         "aliases": [],
         "apiName": "TournamentRound",
         "datasources": [],
-        "description": "A single round in the co-scientist tournament where candidates are judged by the governor.",
+        "description": "A single round of the co-scientist tournament where multiple sculpt candidates are judged against each other.",
         "displayName": "Tournament Round",
         "icon": {
           "color": "#2D72D2",
@@ -1959,6 +2359,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "candidateCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CandidateCount",
+            "rid": "ri.TournamentRound.candidateCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TournamentRound.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.TournamentRound.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1983,12 +2419,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eliminatedCount": {
+          "eliminationRate": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "EliminatedCount",
-            "rid": "ri.TournamentRound.eliminatedCount",
+            "displayName": "EliminationRate",
+            "rid": "ri.TournamentRound.eliminationRate",
             "status": {
               "type": "active"
             },
@@ -2019,18 +2455,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "finishedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FinishedAt",
-            "rid": "ri.TournamentRound.finishedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2049,6 +2473,30 @@
             },
             "displayName": "JudgeModelId",
             "rid": "ri.TournamentRound.judgeModelId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TournamentRound.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TournamentRound.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2109,54 +2557,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sculptActorGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sculptActorGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sculpt-actor-governance-to-repository-anchor.SculptPersona",
+          "objectTypeApiName": "SculptPersona",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sculptActorGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sculptActorGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sculpt-actor-governance-to-canonical-parent.SculptPersona",
+          "objectTypeApiName": "SculptPersona",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSculptActor",
-    "description": "Ontology for the gftd-sculpt-actor free 3D model generation loop actor, covering persona governance, co-scientist tournament judging, murakumo fleet job lifecycle, and append-only ledger tracking.",
-    "displayName": "Sculpt Actor Ontology",
+    "description": "Governed ontology for the gftd-sculpt-actor 3D model generation loop, covering persona-driven sculpting, tournament judging, Murakumo job lifecycle, asset governance, and append-only ledger tracking.",
+    "displayName": "Sculpt Actor Governance Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sculpt-actor-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

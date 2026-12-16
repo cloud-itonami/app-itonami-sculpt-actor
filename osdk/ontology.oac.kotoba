@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.sculptactor.ontology
+(ontology cloud.itonami.sculptactorgovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sculpt-actor")
-  (:iri-base "https://itonami.cloud/ns/sculpt-actor#")
+  (:iri-base "https://itonami.cloud/ns/sculpt-actor-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :sculpt-actor/SculptPersona
+  (class :sculpt-actor-governance/SculptPersona
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/personaName :sculpt-actor/personaRole :sculpt-actor/maxPolyCount :sculpt-actor/optimizationPriority])
-    (:invariant "The sealed intelligence must never directly mutate governor state; all communication flows through the append-only ledger.")
-    (:meaning "Containment boundary between the AI generation model and the independent governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/personaName :sculpt-actor-governance/personaKanji :sculpt-actor-governance/sculptingPriority :sculpt-actor-governance/qualityThreshold :sculpt-actor-governance/isActive])
+    (:invariant "A persona must define exactly one sculptingPriority and a positive qualityThreshold; isActive must be true for at most one persona per gener")
+    (:meaning "Persona definition and style constraint enforcement"))
 
-  (class :sculpt-actor/MurakumoJob
+  (class :sculpt-actor-governance/SculptCandidate
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/promptSeed :sculpt-actor/genePoolId :sculpt-actor/status :sculpt-actor/submittedAt :sculpt-actor/completedAt :sculpt-actor/retryCount])
-    (:invariant "Each tick must verify lease validity and budget remaining before dispatching new work.")
-    (:meaning "Lease/tick/budget loop that drives long-running murakumo jobs without StateGraph interrupts"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/candidateLabel :sculpt-actor-governance/generationSeed :sculpt-actor-governance/polygonCount :sculpt-actor-governance/qualityScore :sculpt-actor-governance/isPublished :sculpt-actor-governance/submittedAt])
+    (:invariant "A SculptCandidate cannot transition to isPublished=true unless its qualityScore exceeds the parent SculptPersona's qualityThreshold and its")
+    (:meaning "State machine governing candidate progression from submission to publication"))
 
-  (class :sculpt-actor/SculptCandidate
+  (class :sculpt-actor-governance/TournamentRound
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/sourceJobId :sculpt-actor/meshFormat :sculpt-actor/polygonCount :sculpt-actor/vertexCount :sculpt-actor/isGameReady :sculpt-actor/generatedAt])
-    (:invariant "Each round must use a distinct judge model to prevent single-judge bias; candidates eliminated in a round cannot re-enter.")
-    (:meaning "Multi-round elimination judging process for sculpt candidates"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/roundNumber :sculpt-actor-governance/judgeModelId :sculpt-actor-governance/candidateCount :sculpt-actor-governance/eliminationRate :sculpt-actor-governance/startedAt :sculpt-actor-governance/completedAt])
+    (:invariant "Each TournamentRound must have candidateCount >= 2; eliminationRate must be in [0.0, 1.0]; completedAt must be non-null only when startedAt")
+    (:meaning "Elimination tournament structure for co-scientist judging"))
 
-  (class :sculpt-actor/TournamentRound
+  (class :sculpt-actor-governance/MurakumoJob
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/roundNumber :sculpt-actor/judgeModelId :sculpt-actor/startedAt :sculpt-actor/finishedAt :sculpt-actor/eliminatedCount])
-    (:invariant "Entries are never modified or deleted once sealed; payloadHash must match the canonical serialization.")
-    (:meaning "Immutable event log ensuring replayability and audit integrity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/jobLabel :sculpt-actor-governance/jobStatus :sculpt-actor-governance/computeTier :sculpt-actor-governance/estimatedDurationMs :sculpt-actor-governance/submittedAt :sculpt-actor-governance/completedAt])
+    (:invariant "A MurakumoJob in jobStatus 'completed' must have a non-null completedAt; a job in 'running' or 'pending' must have a null completedAt; egres")
+    (:meaning "Async job lifecycle tracking for Murakumo compute submissions"))
 
-  (class :sculpt-actor/LedgerEntry
+  (class :sculpt-actor-governance/AssetGovernor
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/eventType :sculpt-actor/payloadHash :sculpt-actor/recordedAt :sculpt-actor/isImmutable])
-    (:invariant "All murakumo jobs must reference a valid gene pool ID; out-of-pool parameters are rejected at submission.")
-    (:meaning "Constrained set of generation parameters preventing prompt injection or drift"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/governorMode :sculpt-actor-governance/admissionPolicy :sculpt-actor-governance/tickCount :sculpt-actor-governance/budgetRemaining :sculpt-actor-governance/isLocked :sculpt-actor-governance/lastTickAt])
+    (:invariant "Once isImmutable is true, no property of the LedgerEntry may be modified; eventDigest must be a valid SHA-256 hex string; recordedAt must be")
+    (:meaning "Append-only audit trail integrity enforcement"))
 
-  (class :sculpt-actor/AssetGovernor
+  (class :sculpt-actor-governance/LedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:sculpt-actor/DomainGovernedArtifact])
-    (:primary-key :sculpt-actor/entityId)
-    (:required [:sculpt-actor/entityId :sculpt-actor/governorState :sculpt-actor/budgetRemaining :sculpt-actor/maxConcurrentJobs :sculpt-actor/lastTickAt :sculpt-actor/isLeaseActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The independent governor that enforces containment boundaries between sealed intelligence and the outer loop."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sculpt-actor-governance/entityId)
+    (:required [:sculpt-actor-governance/entityId :sculpt-actor-governance/eventType :sculpt-actor-governance/eventDigest :sculpt-actor-governance/actorIdentity :sculpt-actor-governance/payloadSizeBytes :sculpt-actor-governance/isImmutable :sculpt-actor-governance/recordedAt])
+    (:invariant "budgetRemaining must never be negative; tickCount must be a non-negative integer; isLocked must be true whenever governorMode is 'validate-a")
+    (:meaning "Compute budget and tick-based governance control"))
 
-  (relation :sculpt-actor/producedCandidates
-    (:from :sculpt-actor/MurakumoJob)
-    (:to :sculpt-actor/SculptCandidate)
-    (:foreign-key :sculpt-actor/entityId))
+  (relation :sculpt-actor-governance/candidateBelongsToPersona
+    (:from :sculpt-actor-governance/SculptCandidate)
+    (:to :sculpt-actor-governance/SculptPersona)
+    (:foreign-key :sculpt-actor-governance/entityId))
 
-  (relation :sculpt-actor/judgedInRound
-    (:from :sculpt-actor/SculptCandidate)
-    (:to :sculpt-actor/TournamentRound)
-    (:foreign-key :sculpt-actor/entityId))
+  (relation :sculpt-actor-governance/candidateEnteredRound
+    (:from :sculpt-actor-governance/SculptCandidate)
+    (:to :sculpt-actor-governance/TournamentRound)
+    (:foreign-key :sculpt-actor-governance/entityId))
 
-  (relation :sculpt-actor/governedJobs
-    (:from :sculpt-actor/AssetGovernor)
-    (:to :sculpt-actor/MurakumoJob)
-    (:foreign-key :sculpt-actor/entityId))
+  (relation :sculpt-actor-governance/murakumoJobProducedCandidate
+    (:from :sculpt-actor-governance/MurakumoJob)
+    (:to :sculpt-actor-governance/SculptCandidate)
+    (:foreign-key :sculpt-actor-governance/entityId))
 
-  (relation :sculpt-actor/loggedEvents
-    (:from :sculpt-actor/MurakumoJob)
-    (:to :sculpt-actor/LedgerEntry)
-    (:foreign-key :sculpt-actor/entityId))
+  (relation :sculpt-actor-governance/governorOverseesCandidate
+    (:from :sculpt-actor-governance/AssetGovernor)
+    (:to :sculpt-actor-governance/SculptCandidate)
+    (:foreign-key :sculpt-actor-governance/entityId))
 
-  (relation :sculpt-actor/personaConstrains
-    (:from :sculpt-actor/SculptPersona)
-    (:to :sculpt-actor/SculptCandidate)
-    (:foreign-key :sculpt-actor/entityId))
+  (relation :sculpt-actor-governance/ledgerEntryRecordsEvent
+    (:from :sculpt-actor-governance/LedgerEntry)
+    (:to :sculpt-actor-governance/SculptCandidate)
+    (:foreign-key :sculpt-actor-governance/entityId))
 
-  (action :sculpt-actor/submit-murakumo-job
-    (:target :sculpt-actor/MurakumoJob)
+  (cross-relation :sculpt-actor-governance/sculptActorGovernanceToRepositoryAnchor
+    (:from :sculpt-actor-governance/SculptPersona)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sculpt-actor-governance/repositoryAnchorId))
+
+  (cross-relation :sculpt-actor-governance/sculptActorGovernanceToCanonicalParent
+    (:from :sculpt-actor-governance/SculptPersona)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sculpt-actor-governance/canonicalTargetId))
+
+  (action :sculpt-actor-governance/submit-murakumo-job
+    (:target :sculpt-actor-governance/MurakumoJob)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Submit a new 3D model generation job to the murakumo fleet using the closed gene pool and persona constraints."))
+    (:meaning "Submit a new 3D model generation job to the Murakumo compute backend with the specified persona and parameters."))
 
-  (action :sculpt-actor/judge-candidate
-    (:target :sculpt-actor/SculptCandidate)
+  (action :sculpt-actor-governance/judge-candidate
+    (:target :sculpt-actor-governance/SculptCandidate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluate a sculpt candidate through the co-scientist tournament judge, assigning a fitness score and determining advancement."))
+    (:meaning "Record a judge evaluation for a sculpt candidate within the current tournament round, updating its quality score."))
 
-  (action :sculpt-actor/append-ledger-entry
-    (:target :sculpt-actor/LedgerEntry)
+  (action :sculpt-actor-governance/publish-asset
+    (:target :sculpt-actor-governance/SculptCandidate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Append an immutable event record to the append-only ledger for audit and replay purposes."))
+    (:meaning "Promote a judged sculpt candidate to published status after passing all governance checks."))
 
-  (action :sculpt-actor/advance-governor-tick
-    (:target :sculpt-actor/AssetGovernor)
+  (action :sculpt-actor-governance/advance-governor-tick
+    (:target :sculpt-actor-governance/AssetGovernor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute one tick of the durable outer loop, checking budget, lease status, and job completion."))
+    (:meaning "Increment the governor tick counter and re-evaluate admission and budget constraints."))
 
-  (action :sculpt-actor/publish-asset
-    (:target :sculpt-actor/SculptCandidate)
+  (action :sculpt-actor-governance/append-ledger-entry
+    (:target :sculpt-actor-governance/LedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.)."))
+    (:meaning "Append a new immutable event record to the append-only governance ledger."))
 
 )

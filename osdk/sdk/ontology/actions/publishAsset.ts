@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishAsset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    candidateLabel: {
+      displayName: 'CandidateLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,11 +47,11 @@ export namespace publishAsset {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
+    generationSeed: {
+      displayName: 'GenerationSeed';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,16 +59,16 @@ export namespace publishAsset {
       nullable: false;
       type: 'string';
     };
-    isGameReady: {
-      displayName: 'IsGameReady';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    meshFormat: {
-      displayName: 'MeshFormat';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     polygonCount: {
@@ -65,11 +77,23 @@ export namespace publishAsset {
       nullable: false;
       type: 'integer';
     };
-    sourceJobId: {
-      displayName: 'SourceJobId';
+    qualityScore: {
+      displayName: 'QualityScore';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,18 +107,16 @@ export namespace publishAsset {
       nullable: false;
       type: 'string';
     };
-    vertexCount: {
-      displayName: 'VertexCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).
+   * Promote a judged sculpt candidate to published status after passing all governance checks.
    */
   export interface Params {
+    readonly candidateLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,29 +125,31 @@ export namespace publishAsset {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly generationSeed: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGameReady?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly meshFormat: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly polygonCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly sourceJobId: ActionParam.PrimitiveType<'string'>;
+    readonly qualityScore?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly vertexCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).
+     * Promote a judged sculpt candidate to published status after passing all governance checks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishAsset.Params,
@@ -140,30 +164,33 @@ export namespace publishAsset {
 }
 
 /**
- * Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).
+ * Promote a judged sculpt candidate to published status after passing all governance checks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} candidateLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} generationSeed
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isGameReady]
- * @param {ActionParam.PrimitiveType<"string">} meshFormat
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} polygonCount
- * @param {ActionParam.PrimitiveType<"string">} sourceJobId
+ * @param {ActionParam.PrimitiveType<"double">} [qualityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [vertexCount]
  */
 export interface publishAsset extends ActionDefinition<publishAsset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishAsset';
-    description: 'Mark a winning sculpt candidate as published and ready for downstream pipeline consumption (rig, avatar, etc.).';
+    description: 'Promote a judged sculpt candidate to published status after passing all governance checks.';
     displayName: 'Publish Asset';
     modifiedEntities: {
       SculptCandidate: {

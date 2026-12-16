@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SculptCandidate } from './SculptCandidate.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +19,35 @@ import type {
 
 export namespace SculptPersona {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'maxPolyCount'
-    | 'optimizationPriority'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'personaKanji'
     | 'personaName'
-    | 'personaRole'
+    | 'qualityThreshold'
+    | 'repositoryAnchorId'
+    | 'sculptingPriority'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly constrainedCandidates: SculptCandidate.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly childCandidates: $SingleLinkAccessor<SculptCandidate>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +81,21 @@ export namespace SculptPersona {
     /**
      *   property status: active
      *
-     *   display name: 'MaxPolyCount'
+     *   display name: 'IsActive'
      */
-    readonly maxPolyCount: $PropType['integer'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OptimizationPriority'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly optimizationPriority: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PersonaKanji'
+     */
+    readonly personaKanji: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +105,21 @@ export namespace SculptPersona {
     /**
      *   property status: active
      *
-     *   display name: 'PersonaRole'
+     *   display name: 'QualityThreshold'
      */
-    readonly personaRole: $PropType['string'] | undefined;
+    readonly qualityThreshold: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SculptingPriority'
+     */
+    readonly sculptingPriority: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +162,8 @@ export interface SculptPersona extends $ObjectTypeDefinition {
     strictProps: SculptPersona.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SculptPersona';
-    description: 'The persona definition for Tōma (トウマ), the sculptor actor — governs generation style, polygon budget, and aesthetic constraints.';
-    displayName: 'Sculptor Persona';
+    description: 'The sculptor persona (トウマ / Tōma) that drives generation style, quality bar, and optimization priorities for 3D model output.';
+    displayName: 'Sculpt Persona';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +171,26 @@ export interface SculptPersona extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constrainedCandidates: $ObjectMetadata.Link<SculptCandidate, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      childCandidates: $ObjectMetadata.Link<SculptCandidate, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +224,21 @@ export interface SculptPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxPolyCount'
+       *   display name: 'IsActive'
        */
-      maxPolyCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OptimizationPriority'
+       *   display name: 'OntologyVerificationState'
        */
-      optimizationPriority: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PersonaKanji'
+       */
+      personaKanji: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +248,21 @@ export interface SculptPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PersonaRole'
+       *   display name: 'QualityThreshold'
        */
-      personaRole: $PropertyDef<'string', 'nullable', 'single'>;
+      qualityThreshold: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SculptingPriority'
+       */
+      sculptingPriority: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
